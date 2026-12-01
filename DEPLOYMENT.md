@@ -1,33 +1,40 @@
-# UniParkingBuddy final-presentation deployment
+# UniParkingBuddy Web — presentation deployment
 
-## Deployment boundaries
+## GitHub Pages (free)
 
-The visual React site here is copied from `FardinSamin/UniParkingBuddy/frontend` at `5c143653d30e78416bb40976351962950c421ce1`. The only source-code difference at import is in `src/apiClient.ts`: it supports a separately deployed FastAPI server by setting `VITE_API_BASE_URL`. No layout, diagram, CSS, or React route was redesigned.
+Frontend: [FardinSamin/UniParkingBuddy-Web](https://github.com/FardinSamin/UniParkingBuddy-Web)
 
-### Publish this site on Render
+Planned URL after Pages activation: **https://fardinsamin.github.io/UniParkingBuddy-Web/**
 
-- Choose **New > Static Site** in Render, connect this repository, select `main`.
-- Build command: `npm ci && npm run build`
-- Publish directory: `dist`
-- Configure a rewrite `/*` to `/index.html` for deep-link support (also specified by `render.yaml` for blueprint deployments).
-- Set **VITE_API_BASE_URL** to the public **HTTPS origin** of a separately deployed FastAPI service, for example `https://YOUR-API-SERVICE.onrender.com`, after that service is available. **Do not** use `localhost`, a private PostgreSQL URI, or secrets in any `VITE_*` variable. Vite embeds this configuration in public JavaScript at build time.
-- After creating or changing `VITE_API_BASE_URL`, rebuild/redeploy the frontend.
+`.github/workflows/deploy-pages.yml` installs, lints, tests, builds and deploys `dist`. The generated `404.html` allows React Router deep links and browser refresh. The `Vite` base is `/UniParkingBuddy-Web/` on Pages and `/` locally. All public lot cards, lot schematics, navigation and design are retained.
 
-The website has no server or database of its own. Without a reachable API, pages must report availability as unavailable; do not fabricate live parking counts. In the current code, the forecast page also depends on the FastAPI `GET /api/forecast` endpoint.
+**Mandatory one-time repository-admin step:**
+1. Open https://github.com/FardinSamin/UniParkingBuddy-Web/settings/pages
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Then go to **Actions → Deploy UniParkingBuddy Web to GitHub Pages → Run workflow** (or push another change).
+4. Verify **Actions → Deploy…** shows green, the public URL loads, and links to `/forecast`, `/about`, `/parking-lot1`, `/parking-lot2`, `/parking-lot3` and `/history/lot1` load upon refresh.
 
-### Backend functionality checklist (not yet automatically deployed by this repository)
+The first automated deploy attempt failed at `actions/configure-pages@v5` with **Get Pages site failed / Not Found**, confirming Pages is not yet enabled. No API credential or credit card should be required to enable Pages for this public repo.
 
-The original Python `backend/main.py` couples OpenCV video windows, YOLO inference, an in-memory FastAPI API, and optional local PostgreSQL persistence. It cannot be deployed unchanged as an always-on headless web API. To support the final demonstration:
+## API and database limitations
 
-1. Deploy a **headless FastAPI web service** from the existing backend repository. Preserve validated parking-space configurations. The public service must serve `GET /api/lots`, `/api/forecast`, `/api/status/{camera}`, `/api/history/...`, and `/api/trends/...` as applicable, with meaningful unavailable states.
-2. Connect **hosted PostgreSQL** through a server-only `DATABASE_URL`. Initialize the approved four-table schema in a *new empty database* and explicitly register the existing lot/space configurations. Never commit a database password. The database running on a laptop is not a public database service.
-3. Run YOLO/OpenCV **locally on an authorized processing workstation**, with a separately implemented authenticated HTTPS push of timestamped per-space observations to the web service. Do not open the local database or CV API directly to the public internet. Use TLS, an access token stored only in the workstation and backend service, freshness checks, schema validation, and replay protection.
-4. Store only anonymous per-space observations (no video or identifying information) and label prerecorded inference events explicitly as **demo footage**, not real-time campus occupancy. The future-availability demo is synthetic, **not** trained or validated on real campus traffic.
-5. Validate an end-to-end run: workstation inference → secured ingest → hosted DB/availability API → public React pages. Add a fallback presentation plan for interrupted inference/network.
+GitHub Pages **cannot execute FastAPI, PostgreSQL, YOLO, OpenCV or video inference**. The static site fallback provides only:
+- Known lot IDs and accurate configured-space capacities from `configs/camera_1.json`, `camera_2.json`, `camera_3.json` in the backend repo (139, 57, 69); these are marked **status unavailable** when there is no processor.
+- Original lot diagrams with unknown status rather than fake occupied/available counts.
+- Browser-based deterministic, explicitly synthetic scheduling forecasts, matching the backend `illustrative_schedule_v1` model (no database, no learned model).
+- No fabricated historical snapshots or live occupancy.
 
-The headless service, hosted database, and secure upload bridge **are not created by merely publishing this React repo**. Do not state that all backend functionality is online until tested.
+The original [backend repo](https://github.com/FardinSamin/UniParkingBuddy) remains the source of truth for FastAPI, YOLO/OpenCV, schema and original frontend. To enable end-to-end occupancy/history:
 
-## Local frontend
+1. Deploy a reachable HTTPS **headless FastAPI** service separately (local `backend/main.py` is GUI-coupled and cannot be deployed unchanged).
+2. Provision separate private PostgreSQL, load the approved schema and registered configurations in a new empty DB, and keep connection credentials server-only.
+3. Supply validated observations from an authorized inference worker via an authenticated ingestion mechanism. Recorded video replay is demo source data, not current campus occupancy.
+4. Configure a frontend build-time **`VITE_API_BASE_URL`** containing the API's HTTPS *origin only*, e.g. `https://api.example.org` (do not add `/api`). Trigger a fresh build. Remote API CORS must allow the public website origin.
+5. Validate actual read API, storage, freshness, and the full pipeline before presenting them as functioning.
+
+The website remains online independently of the backend. Real current occupancy and PostgreSQL trends are **not live** until these steps are implemented and tested.
+
+## Local development
 
 ```sh
 npm ci
@@ -36,5 +43,3 @@ npm run lint
 npm run build
 npm run dev
 ```
-
-For local development, Vite continues to proxy `/api` to `http://127.0.0.1:5000`. This keeps local behavior unchanged. A production deployment can set `VITE_API_BASE_URL` to its HTTPS backend origin.
