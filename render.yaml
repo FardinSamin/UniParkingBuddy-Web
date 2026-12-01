@@ -1,0 +1,12 @@
+# Static React website only. The FastAPI/YOLO backend lives in
+# FardinSamin/UniParkingBuddy and is deployed separately when ready.
+services:
+  - type: web
+    name: uniparkingbuddy-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
