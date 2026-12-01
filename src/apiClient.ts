@@ -10,7 +10,7 @@ export async function getApiJson(path: string): Promise<unknown> {
   const configuredBase = import.meta.env?.VITE_API_BASE_URL?.trim().replace(/\/+$/, '') ?? ''
   // GitHub Pages cannot run FastAPI. Offer only explicitly labeled offline
   // forecast examples and known lot configurations when the API is unhosted.
-  if (!configuredBase && import.meta.env.VITE_STATIC_DEMO === '1') {
+  if (!configuredBase && import.meta.env?.VITE_STATIC_DEMO === '1') {
     return getStaticDemoJson(path)
   }
   const endpoint = `${configuredBase}${path}`
