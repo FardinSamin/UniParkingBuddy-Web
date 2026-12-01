@@ -7,6 +7,7 @@ const backendTarget = process.env.API_PROXY_TARGET || 'http://127.0.0.1:5000'
 
 export default defineConfig({
   plugins: [react()],
+  base: process.env.GITHUB_PAGES === 'true' ? '/UniParkingBuddy-Web/' : '/',
   server: {
     proxy: {
       '/api': {
