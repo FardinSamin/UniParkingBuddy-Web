@@ -1,4 +1,5 @@
 import { buildStalls, type DiagramLayout } from './diagramLayout.ts'
+import { publicAsset } from './publicAsset.ts'
 
 interface Props {
   layout: DiagramLayout
@@ -43,7 +44,7 @@ function LotDiagram({ layout, statuses }: Props) {
       aria-label={`Parking lot diagram. ${availableCount} available and ${occupiedCount} occupied spaces shown.`}
     >
       {layout.image ? (
-        <image href={layout.image} width={layout.width} height={layout.height} />
+        <image href={publicAsset(layout.image)} width={layout.width} height={layout.height} />
       ) : (
         <rect width={layout.width} height={layout.height} fill="#6E6A62" />
       )}

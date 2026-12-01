@@ -4,6 +4,7 @@ import '../App.css'
 import { useParkingStatus } from '../useParkingStatus.ts'
 import ParkingFreshness from '../ParkingFreshness.tsx'
 import LotDiagram from '../lotDiagram.tsx'
+import { publicAsset } from '../publicAsset.ts'
 import type { DiagramLayout } from '../diagramLayout.ts'
 
 function ParkingLot1() {
@@ -16,7 +17,7 @@ function ParkingLot1() {
   const showDebug = new URLSearchParams(window.location.search).has('debug')
 
   useEffect(() => {
-    fetch('/diagrams/lot1.json')
+    fetch(publicAsset('/diagrams/lot1.json'))
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load layout')
         return res.json()

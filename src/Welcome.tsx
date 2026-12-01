@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './App.css'
 import uncpLogo from '../uncp-logo.png'
+import { publicAsset } from './publicAsset.ts'
 import { fetchMonitoredLots, type MonitoredLot } from './monitoredLots.ts'
 import { FreshnessText } from './ParkingFreshness.tsx'
 
@@ -211,7 +212,7 @@ function Welcome() {
               className="lot-card"
               style={{ background: card.gradient }}
             >
-              <div className="lot-card-bg" style={{ backgroundImage: `url(${card.image})` }} aria-hidden="true" />
+              <div className="lot-card-bg" style={{ backgroundImage: `url(${publicAsset(card.image)})` }} aria-hidden="true" />
               <div className="lot-card-overlay" aria-hidden="true" />
               <button
                 type="button"
