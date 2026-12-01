@@ -29,6 +29,7 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: 'true'
+          VITE_STATIC_DEMO: '1'
       - name: Deep-link fallback for React Router
         run: |
           cp dist/index.html dist/404.html

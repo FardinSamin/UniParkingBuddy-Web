@@ -105,7 +105,7 @@ function ParkingLot3() {
 
             {layoutError && <p className="error">Could not load the lot layout</p>}
 
-            {layout && data && <LotDiagram layout={layout} statuses={spaces} />}
+            {layout && <LotDiagram layout={layout} statuses={spaces} />}
 
             {data && (
               <div className="dashboard-legend" aria-label="Parking-space status key">
